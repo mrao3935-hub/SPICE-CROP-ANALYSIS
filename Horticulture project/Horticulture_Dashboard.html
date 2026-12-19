@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>India Spice Horticulture Dashboard 2019–2024</title>
+<!-- Local ECharts – works fully offline -->
+<script src="echarts.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh}
+
+.header{background:linear-gradient(135deg,#1a2a4a 0%,#1e3a5f 50%,#0f2d4a 100%);padding:28px 32px 20px;border-bottom:2px solid #2d4a6e}
+.header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header h1{font-size:1.6rem;font-weight:700;color:#e2e8f0;letter-spacing:0.3px}
+.header h1 span{color:#60a5fa}
+.header p{font-size:0.82rem;color:#94a3b8;margin-top:4px}
+.badge{background:#1e40af;color:#93c5fd;font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid #3b82f6;white-space:nowrap}
+
+.nav-tabs{display:flex;gap:4px;background:#151b2a;padding:12px 32px;border-bottom:1px solid #1e2d42;overflow-x:auto;white-space:nowrap}
+.tab-btn{padding:8px 18px;font-size:0.82rem;font-weight:600;border:none;border-radius:6px;cursor:pointer;background:transparent;color:#64748b;transition:all 0.2s;letter-spacing:0.3px}
+.tab-btn:hover{background:#1e2d42;color:#94a3b8}
+.tab-btn.active{background:#1d4ed8;color:#fff}
+
+.main{padding:24px 32px;max-width:1600px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:28px}
+.kpi-card{background:#151b2a;border:1px solid #1e2d42;border-radius:12px;padding:20px 20px 16px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.blue::before{background:#3b82f6}
+.kpi-card.green::before{background:#22c55e}
+.kpi-card.purple::before{background:#a855f7}
+.kpi-card.amber::before{background:#f59e0b}
+.kpi-card.red::before{background:#ef4444}
+.kpi-card.cyan::before{background:#06b6d4}
+.kpi-label{font-size:0.72rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.kpi-value{font-size:1.5rem;font-weight:700;color:#f1f5f9;line-height:1.1}
+.kpi-sub{font-size:0.75rem;color:#475569;margin-top:6px}
+.kpi-trend{font-size:0.75rem;font-weight:600;margin-top:4px}
+.kpi-trend.up{color:#22c55e}
+
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.chart-grid-full{margin-bottom:20px}
+@media(max-width:1100px){.chart-grid-2{grid-template-columns:1fr}}
+
+.chart-card{background:#151b2a;border:1px solid #1e2d42;border-radius:12px;padding:20px}
+.chart-card h3{font-size:0.85rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px}
+.chart-card p{font-size:0.75rem;color:#475569;margin-bottom:16px}
+.chart-box{width:100%;height:300px}
+.chart-box.tall{height:380px}
+.chart-box.xtall{height:450px}
+
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filter-label{font-size:0.75rem;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.6px}
+.crop-btn{padding:5px 12px;font-size:0.75rem;font-weight:600;border:1px solid #1e2d42;border-radius:20px;cursor:pointer;background:#151b2a;color:#64748b;transition:all 0.15s}
+.crop-btn:hover{border-color:#3b82f6;color:#93c5fd}
+.crop-btn.active{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid #1e2d42}
+table{width:100%;border-collapse:collapse;font-size:0.8rem}
+thead th{background:#0d1526;color:#94a3b8;padding:10px 14px;text-align:left;font-weight:700;text-transform:uppercase;font-size:0.7rem;letter-spacing:0.6px;white-space:nowrap}
+tbody tr{border-top:1px solid #1a2235}
+tbody tr:hover{background:#1a2235}
+tbody td{padding:9px 14px;color:#cbd5e1;white-space:nowrap}
+.rank{color:#60a5fa;font-weight:700}
+.bar-cell{display:flex;align-items:center;gap:8px}
+.mini-bar{height:6px;border-radius:3px;min-width:4px}
+
+/* Data Story Panel */
+.story-panel{background:#0d1a2e;border:1px solid #1e3a5f;border-left:4px solid #3b82f6;border-radius:12px;padding:20px 24px;margin-bottom:24px}
+.story-panel.green{border-left-color:#22c55e}
+.story-panel.purple{border-left-color:#a855f7}
+.story-panel.amber{border-left-color:#f59e0b}
+.story-title{font-size:0.7rem;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.story-panel.green .story-title{color:#22c55e}
+.story-panel.purple .story-title{color:#a855f7}
+.story-panel.amber .story-title{color:#f59e0b}
+.story-headline{font-size:1.05rem;font-weight:700;color:#e2e8f0;margin-bottom:10px;line-height:1.4}
+.story-body{font-size:0.82rem;color:#94a3b8;line-height:1.75;margin-bottom:12px}
+.story-body b{color:#cbd5e1}
+.story-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.story-pill{background:#1a2a4a;border:1px solid #2d4a6e;border-radius:20px;padding:4px 12px;font-size:0.72rem;color:#93c5fd;font-weight:600}
+.story-pill.green{background:#14291a;border-color:#166534;color:#86efac}
+.story-pill.amber{background:#2a1e0a;border-color:#854d0e;color:#fcd34d}
+.story-pill.purple{background:#1e1430;border-color:#6b21a8;color:#d8b4fe}
+
+footer{text-align:center;padding:20px 32px;font-size:0.72rem;color:#334155;border-top:1px solid #1a2235;margin-top:32px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>India <span>Spice Horticulture</span> Dashboard</h1>
+      <p>District-level analysis · 353 Districts · 14 Spice Crops · 2019–2024</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge">1,765 Records</span>
+      <span class="badge">5 Years</span>
+      <span class="badge">353 Districts</span>
+    </div>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('overview',this)">Overview</button>
+  <button class="tab-btn" onclick="showTab('crops',this)">Crop Analysis</button>
+  <button class="tab-btn" onclick="showTab('trends',this)">Year Trends</button>
+  <button class="tab-btn" onclick="showTab('districts',this)">District Rankings</button>
+</div>
+
+<div class="main">
+
+<!-- ══ OVERVIEW ══ -->
+<div id="tab-overview" class="tab-panel active">
+
+  <div class="story-panel">
+    <div class="story-title">Data Story — Overview</div>
+    <div class="story-headline">India's spice sector generated Rs. 1.76 Trillion over five years, growing 33.6% with zero decline in any single year.</div>
+    <div class="story-body">
+      Between 2019-20 and 2023-24, <b>353 districts</b> across India cultivated <b>14 representative spice crops</b> across a cumulative <b>4.07 million hectares</b>.
+      Total gross value climbed every single year — from <b>Rs. 302.3B in 2019-20</b> to <b>Rs. 403.9B in 2023-24</b> — a consistent, uninterrupted growth story.
+      Production rose by <b>13.4%</b> while area expanded only <b>4.9%</b>, meaning India's spice farmers became measurably <b>more productive per hectare</b> over this period.
+      <br/><br/>
+      <b>Cardamom</b> dominates by value despite modest production volumes — its high per-kg price (avg Rs. 1,517/kg) makes it the most economically powerful crop in the dataset.
+      <b>Ginger</b> leads in raw productivity at 14,921 kg/hectare, while <b>Garlic</b> and <b>Ginger</b> together account for over 75% of all production by weight.
+    </div>
+    <div class="story-pills">
+      <span class="story-pill">Rs. 1.76T Total Revenue</span>
+      <span class="story-pill green">+33.6% Revenue Growth</span>
+      <span class="story-pill amber">+13.4% Production Growth</span>
+      <span class="story-pill">353 Districts · 14 Crops</span>
+      <span class="story-pill purple">Cardamom = Highest Value</span>
+      <span class="story-pill green">Ginger = Highest Yield</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Total Gross Value</div>
+      <div class="kpi-value">Rs.1.76T</div>
+      <div class="kpi-sub">5-year cumulative (all crops)</div>
+      <div class="kpi-trend up">+33.6% from 2019 to 2024</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Total Production</div>
+      <div class="kpi-value">10.82M t</div>
+      <div class="kpi-sub">Across 5 agricultural years</div>
+      <div class="kpi-trend up">+13.4% growth (2019 to 2024)</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Total Cultivated Area</div>
+      <div class="kpi-value">4.07M ha</div>
+      <div class="kpi-sub">Cumulative across all years</div>
+      <div class="kpi-trend up">+4.9% area expansion</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Districts Covered</div>
+      <div class="kpi-value">353</div>
+      <div class="kpi-sub">Across all Indian states</div>
+      <div class="kpi-trend up">14 spice crops represented</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Highest Value Crop</div>
+      <div class="kpi-value">Cardamom</div>
+      <div class="kpi-sub">Rs.193.7B gross value (5yr)</div>
+      <div class="kpi-trend up">Avg price Rs.1,517/kg</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">Highest Yield Crop</div>
+      <div class="kpi-value">Ginger</div>
+      <div class="kpi-sub">Avg 14,921 kg/hectare</div>
+      <div class="kpi-trend up">Highest productivity</div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Gross Value by Crop (5-Year Total)</h3>
+      <p>Total revenue generated per crop across all years (Rs. Billions)</p>
+      <div id="ch-crop-gv" class="chart-box tall"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Production Share by Crop</h3>
+      <p>Percentage share of total production volume (5-year cumulative)</p>
+      <div id="ch-prod-pie" class="chart-box tall"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Annual Gross Value Trend</h3>
+      <p>Year-wise total gross value across all crops and districts (Rs. Billions)</p>
+      <div id="ch-annual-gv" class="chart-box"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Revenue Treemap by Crop</h3>
+      <p>Box size = 5-year Gross Value · Colour intensity = Avg Yield (kg/ha) · Hover for details</p>
+      <div id="ch-scatter" class="chart-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CROP ANALYSIS ══ -->
+<div id="tab-crops" class="tab-panel">
+
+  <div class="story-panel green">
+    <div class="story-title">Data Story — Crop Analysis</div>
+    <div class="story-headline">Two distinct crop types emerge: high-volume everyday spices and low-volume premium spices — each with a completely different economic logic.</div>
+    <div class="story-body">
+      The data reveals a clear <b>two-tier structure</b> in India's spice economy.
+      <br/><br/>
+      <b>Tier 1 — High Volume, Moderate Price:</b> Ginger (4.83M tonnes), Garlic (2.36M tonnes), Turmeric (800K tonnes) and Dry Chilli (578K tonnes) drive production volumes.
+      These crops generate revenue through <b>scale</b> — large areas, high yields, and widespread district coverage.
+      Ginger's yield of <b>14,921 kg/ha</b> is extraordinary — nearly 10x the yield of Cumin or Clove.
+      <br/><br/>
+      <b>Tier 2 — Low Volume, Premium Price:</b> Cardamom (Rs. 1,517/kg avg), Clove (Rs. 770/kg), and Nutmeg (Rs. 483/kg) generate outsized revenue from minimal production.
+      Cardamom produced only 128K tonnes total across 5 years but generated <b>Rs. 193.7B</b> — more than Turmeric's 800K tonnes.
+      <br/><br/>
+      The <b>Radar Chart</b> visualises this split clearly: Ginger scores high on Yield and Production; Cardamom dominates on Price and Gross Value despite low volume.
+    </div>
+    <div class="story-pills">
+      <span class="story-pill green">Ginger: 14,921 kg/ha yield</span>
+      <span class="story-pill purple">Cardamom: Rs.1,517/kg price</span>
+      <span class="story-pill amber">Clove: Rs.770/kg price</span>
+      <span class="story-pill">Garlic: 2.36M t production</span>
+      <span class="story-pill green">Turmeric: 303K ha area</span>
+      <span class="story-pill">Cardamom earns more than Turmeric despite 6x less volume</span>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter by Crop:</span>
+    <button class="crop-btn active" onclick="selectCrop('all',this)">All Crops</button>
+    <button class="crop-btn" onclick="selectCrop('Turmeric',this)">Turmeric</button>
+    <button class="crop-btn" onclick="selectCrop('Ginger',this)">Ginger</button>
+    <button class="crop-btn" onclick="selectCrop('Cardamom',this)">Cardamom</button>
+    <button class="crop-btn" onclick="selectCrop('Garlic',this)">Garlic</button>
+    <button class="crop-btn" onclick="selectCrop('Black Pepper',this)">Black Pepper</button>
+    <button class="crop-btn" onclick="selectCrop('Dry Chilli',this)">Dry Chilli</button>
+    <button class="crop-btn" onclick="selectCrop('Cumin',this)">Cumin</button>
+    <button class="crop-btn" onclick="selectCrop('Clove',this)">Clove</button>
+    <button class="crop-btn" onclick="selectCrop('Nutmeg',this)">Nutmeg</button>
+    <button class="crop-btn" onclick="selectCrop('Fennel',this)">Fennel</button>
+    <button class="crop-btn" onclick="selectCrop('Ajwain',this)">Ajwain</button>
+    <button class="crop-btn" onclick="selectCrop('Fenugreek',this)">Fenugreek</button>
+    <button class="crop-btn" onclick="selectCrop('Coriander',this)">Coriander</button>
+    <button class="crop-btn" onclick="selectCrop('Mustard',this)">Mustard</button>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Average Yield by Crop (kg/hectare)</h3>
+      <p>Mean yield efficiency across all districts and years</p>
+      <div id="ch-yield-bar" class="chart-box tall"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Average Selling Price by Crop (Rs./kg)</h3>
+      <p>Mean selling price across all districts and 5 years</p>
+      <div id="ch-price-bar" class="chart-box tall"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Gross Value vs Area Planted</h3>
+      <p>Total 5-year gross value (bars) vs total cultivated area (line)</p>
+      <div id="ch-rev-area" class="chart-box"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Production Volume by Crop</h3>
+      <p>Total 5-year production in thousand tonnes</p>
+      <div id="ch-prod-bar" class="chart-box"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-full chart-card">
+    <h3>Crop Performance Radar</h3>
+    <p>Multi-dimensional comparison: Yield, Price, Production, Area and Gross Value (normalised 0-100)</p>
+    <div id="ch-radar" class="chart-box xtall"></div>
+  </div>
+</div>
+
+<!-- ══ YEAR TRENDS ══ -->
+<div id="tab-trends" class="tab-panel">
+
+  <div class="story-panel purple">
+    <div class="story-title">Data Story — Year Trends</div>
+    <div class="story-headline">Every metric grew every year. India's spice sector showed no reversal — not in revenue, not in production, not in price, not in yield.</div>
+    <div class="story-body">
+      Across all five agricultural years from 2019-20 to 2023-24, <b>every single key indicator moved upward</b> without exception:
+      <br/><br/>
+      <b>Gross Value:</b> Rs. 302.3B → Rs. 403.9B &nbsp;(+33.6%) &nbsp;— the most significant growth metric.
+      <b>Production:</b> 2.03M t → 2.30M t &nbsp;(+13.4%) &nbsp;— steady volume increase across all crops.
+      <b>Cultivated Area:</b> 794K ha → 833K ha &nbsp;(+4.9%) &nbsp;— modest land expansion, suggesting yield-driven rather than area-driven growth.
+      <b>Avg Selling Price:</b> Rs. 313/kg → Rs. 370/kg &nbsp;(+18.2%) &nbsp;— consistent price appreciation across the basket.
+      <b>Avg Yield:</b> 2,413 → 2,604 kg/ha &nbsp;(+7.9%) &nbsp;— farmers improved output per hectare year on year.
+      <br/><br/>
+      The <b>Stacked Gross Value chart</b> at the bottom shows that <b>Garlic, Ginger and Cardamom</b> consistently contributed the largest share of annual revenue in every year, with all crops maintaining or growing their share — no crop declined in absolute value terms.
+    </div>
+    <div class="story-pills">
+      <span class="story-pill purple">+33.6% Revenue (5yr)</span>
+      <span class="story-pill green">+13.4% Production</span>
+      <span class="story-pill">+18.2% Avg Price Rise</span>
+      <span class="story-pill amber">+7.9% Yield per Hectare</span>
+      <span class="story-pill">+4.9% Area Expansion</span>
+      <span class="story-pill green">Zero negative years across all metrics</span>
+    </div>
+  </div>
+
+  <div class="chart-grid-full chart-card">
+    <h3>Gross Value Growth by Crop — Year over Year (Rs. Billions)</h3>
+    <p>Click legend items to show/hide individual crops</p>
+    <div id="ch-gy-line" class="chart-box xtall"></div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Year-wise Total Cultivated Area</h3>
+      <p>Total area across all crops and districts per year (hectares)</p>
+      <div id="ch-year-area" class="chart-box"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Year-wise Total Production</h3>
+      <p>Total production across all crops and districts per year (tonnes)</p>
+      <div id="ch-year-prod" class="chart-box"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Average Selling Price Trend (Rs./kg)</h3>
+      <p>Year-wise average price across all crops</p>
+      <div id="ch-year-price" class="chart-box"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Average Yield Trend (kg/hectare)</h3>
+      <p>Year-wise average yield across all crops and districts</p>
+      <div id="ch-year-yield" class="chart-box"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-full chart-card">
+    <h3>Stacked Gross Value by Crop — Annual Breakdown (Rs. Billions)</h3>
+    <p>Contribution of each crop to total annual gross value</p>
+    <div id="ch-stacked" class="chart-box xtall"></div>
+  </div>
+</div>
+
+<!-- ══ DISTRICT RANKINGS ══ -->
+<div id="tab-districts" class="tab-panel">
+
+  <div class="story-panel amber">
+    <div class="story-title">Data Story — District Rankings</div>
+    <div class="story-headline">Three Assam districts — Golaghat, Tawang and Nicobar — dominate national spice revenue, together accounting for nearly half of the Top 20's total gross value.</div>
+    <div class="story-body">
+      District-level analysis reveals a <b>sharp geographic concentration</b> of spice value in India's northeast.
+      <br/><br/>
+      <b>Golaghat (Assam)</b> is the single highest-grossing district with <b>Rs. 33,099 Crore</b> over five years, driven entirely by its Ginger crop — the highest-yielding spice in the dataset.
+      <b>Tawang (Arunachal Pradesh)</b> ranks second at Rs. 26,699 Crore, also from Ginger, producing an exceptional <b>303K tonnes</b> across just 20K hectares.
+      <b>Nicobar</b> completes the top three at Rs. 25,559 Crore — a small island district punching far above its size in Ginger revenue.
+      <br/><br/>
+      <b>Itanagar Capital Complex</b> enters at #4 with Rs. 19,315 Crore, driven by Garlic rather than Ginger — confirming that high-yield crop choice, not just geography, determines district rank.
+      <b>Kakinada (Andhra Pradesh)</b> is the highest-ranked Cardamom district at Rs. 10,269 Crore, achieving this with only 7.5K tonnes — a pure premium-price story.
+      <br/><br/>
+      The <b>bottom half</b> of the Top 20 shows greater diversity — Anjaw (Fennel), Kokrajhar (Black Pepper), Papum Pare (Turmeric) — indicating that <b>district excellence exists across all crop categories</b>, not just in the high-yield Ginger belt.
+    </div>
+    <div class="story-pills">
+      <span class="story-pill amber">Golaghat #1 — Rs.33,100 Crore</span>
+      <span class="story-pill">Tawang #2 — Rs.26,699 Crore</span>
+      <span class="story-pill">Nicobar #3 — Rs.25,559 Crore</span>
+      <span class="story-pill green">Top 3 all from Ginger</span>
+      <span class="story-pill purple">Kakinada tops Cardamom districts</span>
+      <span class="story-pill amber">NE India dominates Top 10</span>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Top 20 Districts by 5-Year Gross Value</h3>
+      <p>Total revenue per district across 2019-2024 (Rs. Billions)</p>
+      <div id="ch-dist-gv" class="chart-box xtall"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Top 20 Districts by 5-Year Production</h3>
+      <p>Total production volume per district across 2019-2024 (Thousand Tonnes)</p>
+      <div id="ch-dist-prod" class="chart-box xtall"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid-full chart-card">
+    <h3>Top 20 Districts — Detail Table</h3>
+    <p>Sorted by 5-year cumulative Gross Value</p>
+    <br/>
+    <div class="table-wrap" id="dist-table"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer>India Horticulture Spice Crop Dashboard &nbsp;|&nbsp; Data: 353 Districts · 14 Crops · 2019–2024 &nbsp;|&nbsp; Made with IBM Bob</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA  (aggregated from 1,765 records – District Spice Dataset)
+// ═══════════════════════════════════════════════════════════════════
+const YEARS       = ['2019-2020','2020-2021','2021-2022','2022-2023','2023-2024'];
+const YLABELS     = ['2019-20','2020-21','2021-22','2022-23','2023-24'];
+const COLORS      = ['#3b82f6','#22c55e','#f59e0b','#a855f7','#ef4444','#06b6d4',
+                     '#10b981','#f97316','#8b5cf6','#ec4899','#14b8a6','#eab308',
+                     '#6366f1','#84cc16'];
+
+const byCrop = {
+  Turmeric:    {area:303653, prod:800447,  gv:117183062688, ySum:341712,  pSum:18609,  n:130},
+  Ginger:      {area:320214, prod:4828787, gv:563298231632, ySum:1939790, pSum:15382,  n:130},
+  Coriander:   {area:304035, prod:314553,  gv:37602732354,  ySum:135571,  pSum:15303,  n:130},
+  Cumin:       {area:297350, prod:214977,  gv:61586862890,  ySum:88801,   pSum:34704,  n:125},
+  Fennel:      {area:252109, prod:333192,  gv:59786098046,  ySum:164340,  pSum:22355,  n:125},
+  Fenugreek:   {area:293049, prod:298205,  gv:24981875487,  ySum:124648,  pSum:10160,  n:125},
+  'Dry Chilli':{area:306993, prod:577659,  gv:118642544679, ySum:236737,  pSum:24533,  n:125},
+  'Black Pepper':{area:275214,prod:184738, gv:103931831641, ySum:84704,   pSum:69358,  n:125},
+  Cardamom:    {area:270705, prod:128969,  gv:193674134167, ySum:60113,   pSum:189624, n:125},
+  Garlic:      {area:320284, prod:2358407, gv:309206494297, ySum:919924,  pSum:16260,  n:125},
+  Clove:       {area:278172, prod:74706,   gv:59416164458,  ySum:31528,   pSum:96271,  n:125},
+  Nutmeg:      {area:258563, prod:87225,   gv:43038225332,  ySum:41294,   pSum:60318,  n:125},
+  Ajwain:      {area:307673, prod:262270,  gv:43496921254,  ySum:110260,  pSum:21525,  n:125},
+  Mustard:     {area:281334, prod:351372,  gv:26500276445,  ySum:151308,  pSum:8849,   n:125}
+};
+const CROPS = Object.keys(byCrop);
+
+const byYear = {
+  '2019-2020':{area:793998, prod:2025941, gv:302257149435, ySum:851726,  pSum:110618, n:353},
+  '2020-2021':{area:804046, prod:2102888, gv:327966337145, ySum:871134,  pSum:115736, n:353},
+  '2021-2022':{area:814238, prod:2155290, gv:349967919053, ySum:883988,  pSum:120588, n:353},
+  '2022-2023':{area:824431, prod:2233295, gv:378232576989, ySum:904513,  pSum:125557, n:353},
+  '2023-2024':{area:832636, prod:2298094, gv:403921472748, ySum:919367,  pSum:130752, n:353}
+};
+
+// 5-year annual gross value per crop [2019..2024]
+const cropYearGV = {
+  Turmeric:     [20014130930, 21846319979, 23377708933, 25126783822, 26818119023],
+  Ginger:       [95843383048, 105140374279,111370029142,121220593700,129723851462],
+  Coriander:    [6537556027,  6932655330,  7466233695,  8037631929,  8628655373],
+  Cumin:        [10515585198, 11450072162, 12275569772, 13190324010, 14155311748],
+  Fennel:       [10283494621, 11144579662, 11881264410, 12748349585, 13728409768],
+  Fenugreek:    [4294655114,  4614850842,  4989173398,  5376667771,  5706528362],
+  'Dry Chilli': [20299527811, 21965473184, 23734112892, 25393891394, 27249539398],
+  'Black Pepper':[17783339056,19306432735, 20453982579, 22345719877, 24042357393],
+  Cardamom:     [33456847830, 35944596557, 38271289703, 41807095341, 44194304736],
+  Garlic:       [53473397605, 57814665578, 61627680163, 66057745494, 70233005456],
+  Clove:        [10252883020, 10866659005, 11946685812, 12760552358, 13589384264],
+  Nutmeg:       [7496546670,  7987771425,  8539261921,  9242724736,  9771920579],
+  Ajwain:       [7471371749,  8020437352,  8744766505,  9242178136,  10018167512],
+  Mustard:      [4534430753,  4931449054,  5290160128,  5682318837,  6061917673]
+};
+
+// Top 20 districts by gross value (5-year total)
+const distData = [
+  {name:'Golaghat',          gv:33099.8, prod:239.4, area:13.8, crop:'Ginger'},
+  {name:'Tawang',             gv:26698.9, prod:303.4, area:20.0, crop:'Ginger'},
+  {name:'Nicobar',            gv:25558.7, prod:178.4, area:13.1, crop:'Ginger'},
+  {name:'Itanagar Cap. Cmplx',gv:19314.8, prod:119.5, area:12.9, crop:'Garlic'},
+  {name:'Tinsukia',           gv:18138.1, prod:146.9, area:10.0, crop:'Ginger'},
+  {name:'Krishna',            gv:14487.0, prod:100.1, area:17.0, crop:'Garlic'},
+  {name:'Majuli',             gv:12312.4, prod:97.0,  area:11.4, crop:'Garlic'},
+  {name:'Barpeta',            gv:11467.1, prod:52.1,  area:21.0, crop:'Dry Chilli'},
+  {name:'Kakinada',           gv:10268.6, prod:7.5,   area:21.1, crop:'Cardamom'},
+  {name:'Goalpara',           gv:9888.6,  prod:52.9,  area:19.1, crop:'Turmeric'},
+  {name:'Andaman & Nicobar',  gv:9186.8,  prod:59.1,  area:20.4, crop:'Turmeric'},
+  {name:'Cachar',             gv:7721.2,  prod:58.8,  area:9.8,  crop:'Garlic'},
+  {name:'Vizianagaram',       gv:7070.0,  prod:55.4,  area:4.2,  crop:'Ginger'},
+  {name:'East Siang',         gv:6794.6,  prod:3.6,   area:8.7,  crop:'Cardamom'},
+  {name:'Dibang Valley',      gv:6839.7,  prod:27.5,  area:20.0, crop:'Dry Chilli'},
+  {name:'East Kameng',        gv:6400.0,  prod:10.5,  area:11.4, crop:'Black Pepper'},
+  {name:'Lakhimpur',          gv:6296.5,  prod:5.1,   area:7.8,  crop:'Cardamom'},
+  {name:'Anjaw',              gv:6163.1,  prod:30.9,  area:21.0, crop:'Fennel'},
+  {name:'Papum Pare',         gv:5102.4,  prod:47.9,  area:16.0, crop:'Turmeric'},
+  {name:'Kokrajhar',          gv:4283.3,  prod:8.0,   area:10.7, crop:'Black Pepper'}
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// CHART ENGINE
+// ═══════════════════════════════════════════════════════════════════
+const SPLIT_LINE = {lineStyle:{color:'#1e2d42'}};
+const AXIS_LABEL = (extra={}) => Object.assign({color:'#64748b', fontSize:11}, extra);
+const TOOLTIP_STYLE = {
+  backgroundColor:'#1e2d42',
+  borderColor:'#2d4a6e',
+  textStyle:{color:'#e2e8f0'},
+  extraCssText:'border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5)'
+};
+
+function mkChart(id, option) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const chart = echarts.init(el, 'dark');
+  chart.setOption(Object.assign({backgroundColor:'transparent'}, option));
+  return chart;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD OVERVIEW
+// ═══════════════════════════════════════════════════════════════════
+function buildOverview() {
+  // 1. Horizontal bar — Gross Value by crop
+  const sorted = [...CROPS].sort((a,b) => byCrop[a].gv - byCrop[b].gv);
+  mkChart('ch-crop-gv', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Rs. ${(p[0].value/1e9).toFixed(1)}B`}, TOOLTIP_STYLE),
+    grid: {left:'18%', right:'10%', top:'4%', bottom:'4%', containLabel:false},
+    xAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+(v/1e9).toFixed(0)+'B'}), splitLine: SPLIT_LINE},
+    yAxis: {type:'category', data: sorted, axisLabel: AXIS_LABEL()},
+    series: [{
+      type:'bar', barMaxWidth:22,
+      data: sorted.map((c,i) => ({value: byCrop[c].gv, itemStyle:{color: COLORS[CROPS.indexOf(c) % COLORS.length]}})),
+      label: {show:true, position:'right', formatter: p => 'Rs.'+(p.value/1e9).toFixed(0)+'B', color:'#94a3b8', fontSize:9}
+    }]
+  });
+
+  // 2. Donut pie — production share
+  mkChart('ch-prod-pie', {
+    tooltip: Object.assign({trigger:'item', formatter: p => `<b>${p.name}</b><br/>${(p.value/1000).toFixed(0)}K t (${p.percent}%)`}, TOOLTIP_STYLE),
+    legend: {orient:'vertical', right:'2%', top:'middle', textStyle:{color:'#94a3b8', fontSize:10}},
+    series: [{
+      type:'pie', radius:['38%','68%'], center:['36%','50%'],
+      data: CROPS.map((c,i) => ({name:c, value:byCrop[c].prod, itemStyle:{color:COLORS[i]}})),
+      label: {show:false},
+      emphasis: {label:{show:true, fontSize:13, fontWeight:'bold'}}
+    }]
+  });
+
+  // 3. Area+line — annual GV trend
+  mkChart('ch-annual-gv', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Total GV: Rs. ${p[0].value}B`}, TOOLTIP_STYLE),
+    grid: {left:'4%', right:'4%', top:'10%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+(v/1e9).toFixed(0)+'B'}), splitLine: SPLIT_LINE},
+    series: [{
+      type:'line', smooth:true,
+      data: YEARS.map(y => +(byYear[y].gv/1e9).toFixed(2)),
+      lineStyle: {color:'#3b82f6', width:3},
+      areaStyle: {color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(59,130,246,0.35)'},{offset:1,color:'rgba(59,130,246,0.02)'}]}},
+      symbol:'circle', symbolSize:8, itemStyle:{color:'#3b82f6', borderColor:'#fff', borderWidth:2},
+      label: {show:true, formatter: p => 'Rs.'+p.value+'B', color:'#60a5fa', fontSize:10, position:'top'}
+    }]
+  });
+
+  // 4. Scatter — area vs production (bubble size = GV)
+  // Treemap — box size = Gross Value, colour = avg yield (green=low → blue=high)
+  const maxYld = Math.max(...CROPS.map(c => byCrop[c].ySum / byCrop[c].n));
+  const minYld = Math.min(...CROPS.map(c => byCrop[c].ySum / byCrop[c].n));
+  function yieldColor(c) {
+    const t = (byCrop[c].ySum / byCrop[c].n - minYld) / (maxYld - minYld); // 0=low, 1=high
+    // interpolate: low yield = #1e3a5f (dark blue), high yield = #22c55e (green)
+    const r = Math.round(0x1e + t * (0x22 - 0x1e));
+    const g = Math.round(0x3a + t * (0xc5 - 0x3a));
+    const b = Math.round(0x5f + t * (0x5e - 0x5f));
+    return `rgb(${r},${g},${b})`;
+  }
+  mkChart('ch-scatter', {
+    tooltip: Object.assign({trigger:'item', formatter: p => {
+      const c = p.name;
+      if (!byCrop[c]) return '';
+      const avgYld = Math.round(byCrop[c].ySum / byCrop[c].n).toLocaleString();
+      const avgPrc = Math.round(byCrop[c].pSum / byCrop[c].n).toLocaleString();
+      return `<b>${c}</b><br/>
+        Gross Value: Rs.${(byCrop[c].gv/1e9).toFixed(1)}B<br/>
+        Production: ${(byCrop[c].prod/1000).toFixed(0)}K t<br/>
+        Avg Yield: ${avgYld} kg/ha<br/>
+        Avg Price: Rs.${avgPrc}/kg`;
+    }}, TOOLTIP_STYLE),
+    series: [{
+      type: 'treemap',
+      roam: false,
+      nodeClick: false,
+      breadcrumb: {show: false},
+      label: {
+        show: true,
+        formatter: p => {
+          const c = p.name;
+          if (!byCrop[c]) return c;
+          return `{name|${c}}\n{val|Rs.${(byCrop[c].gv/1e9).toFixed(0)}B}`;
+        },
+        rich: {
+          name: {color:'#f1f5f9', fontWeight:'bold', fontSize:12, lineHeight:18},
+          val:  {color:'#94a3b8', fontSize:10, lineHeight:16}
+        }
+      },
+      upperLabel: {show:false},
+      itemStyle: {borderColor:'#0f1117', borderWidth:3, gapWidth:3},
+      levels: [{itemStyle:{borderColor:'#0f1117', borderWidth:3, gapWidth:3}}],
+      data: CROPS.map(c => ({
+        name: c,
+        value: byCrop[c].gv,
+        itemStyle: {color: yieldColor(c), borderRadius: 4}
+      }))
+    }]
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD CROP ANALYSIS
+// ═══════════════════════════════════════════════════════════════════
+function buildCrops() {
+  // 1. Yield bar
+  const ySorted = [...CROPS].sort((a,b) => (byCrop[a].ySum/byCrop[a].n) - (byCrop[b].ySum/byCrop[b].n));
+  mkChart('ch-yield-bar', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Avg Yield: ${p[0].value.toLocaleString()} kg/ha`}, TOOLTIP_STYLE),
+    grid: {left:'18%', right:'12%', top:'4%', bottom:'4%', containLabel:false},
+    xAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => v.toLocaleString()}), splitLine: SPLIT_LINE},
+    yAxis: {type:'category', data: ySorted, axisLabel: AXIS_LABEL()},
+    series: [{
+      type:'bar', barMaxWidth:20,
+      data: ySorted.map((c,i) => ({value: Math.round(byCrop[c].ySum/byCrop[c].n), itemStyle:{color: COLORS[CROPS.indexOf(c)%COLORS.length]}})),
+      label: {show:true, position:'right', formatter: p => p.value.toLocaleString(), color:'#94a3b8', fontSize:9}
+    }]
+  });
+
+  // 2. Price bar
+  const pSorted = [...CROPS].sort((a,b) => (byCrop[a].pSum/byCrop[a].n) - (byCrop[b].pSum/byCrop[b].n));
+  mkChart('ch-price-bar', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Avg Price: Rs.${p[0].value.toLocaleString()}/kg`}, TOOLTIP_STYLE),
+    grid: {left:'18%', right:'12%', top:'4%', bottom:'4%', containLabel:false},
+    xAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+v.toLocaleString()}), splitLine: SPLIT_LINE},
+    yAxis: {type:'category', data: pSorted, axisLabel: AXIS_LABEL()},
+    series: [{
+      type:'bar', barMaxWidth:20,
+      data: pSorted.map((c,i) => ({value: Math.round(byCrop[c].pSum/byCrop[c].n), itemStyle:{color: COLORS[CROPS.indexOf(c)%COLORS.length]}})),
+      label: {show:true, position:'right', formatter: p => 'Rs.'+p.value.toLocaleString(), color:'#94a3b8', fontSize:9}
+    }]
+  });
+
+  // 3. Dual axis — GV bars + Area line
+  mkChart('ch-rev-area', {
+    tooltip: Object.assign({trigger:'axis'}, TOOLTIP_STYLE),
+    legend: {data:['Gross Value','Area'], textStyle:{color:'#94a3b8'}, top:4},
+    grid: {left:'4%', right:'4%', top:'14%', bottom:'12%', containLabel:true},
+    xAxis: {type:'category', data:CROPS, axisLabel: AXIS_LABEL({rotate:35, fontSize:10})},
+    yAxis: [
+      {type:'value', name:'Rs. Billions', axisLabel: AXIS_LABEL({formatter: v => (v/1e9).toFixed(0)+'B'}), splitLine: SPLIT_LINE},
+      {type:'value', name:'K ha', axisLabel: AXIS_LABEL({formatter: v => (v/1000).toFixed(0)+'K'}), splitLine:{show:false}}
+    ],
+    series: [
+      {name:'Gross Value', type:'bar', data: CROPS.map((c,i) => ({value: byCrop[c].gv, itemStyle:{color:COLORS[i]}}))},
+      {name:'Area', type:'line', yAxisIndex:1, data: CROPS.map(c => byCrop[c].area),
+       smooth:true, lineStyle:{color:'#f59e0b',width:2}, symbol:'circle', symbolSize:5, itemStyle:{color:'#f59e0b'}}
+    ]
+  });
+
+  // 4. Production bar
+  const prSorted = [...CROPS].sort((a,b) => byCrop[a].prod - byCrop[b].prod);
+  mkChart('ch-prod-bar', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>${(p[0].value/1000).toFixed(1)}K tonnes`}, TOOLTIP_STYLE),
+    grid: {left:'18%', right:'12%', top:'4%', bottom:'4%', containLabel:false},
+    xAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => (v/1000).toFixed(0)+'K'}), splitLine: SPLIT_LINE},
+    yAxis: {type:'category', data: prSorted, axisLabel: AXIS_LABEL()},
+    series: [{
+      type:'bar', barMaxWidth:20,
+      data: prSorted.map((c,i) => ({value: byCrop[c].prod, itemStyle:{color: COLORS[CROPS.indexOf(c)%COLORS.length]}})),
+      label: {show:true, position:'right', formatter: p => (p.value/1000).toFixed(0)+'K t', color:'#94a3b8', fontSize:9}
+    }]
+  });
+
+  // 5. Radar
+  const maxGV    = Math.max(...CROPS.map(c=>byCrop[c].gv));
+  const maxYield = Math.max(...CROPS.map(c=>byCrop[c].ySum/byCrop[c].n));
+  const maxPrice = Math.max(...CROPS.map(c=>byCrop[c].pSum/byCrop[c].n));
+  const maxProd  = Math.max(...CROPS.map(c=>byCrop[c].prod));
+  const maxArea  = Math.max(...CROPS.map(c=>byCrop[c].area));
+  const norm = (v,mx) => Math.round(v/mx*100);
+
+  const rCrops = ['Cardamom','Ginger','Garlic','Black Pepper','Dry Chilli','Turmeric','Clove','Cumin'];
+  mkChart('ch-radar', {
+    tooltip: Object.assign({trigger:'item'}, TOOLTIP_STYLE),
+    legend: {data:rCrops, textStyle:{color:'#94a3b8',fontSize:10}, orient:'horizontal', bottom:0},
+    radar: {
+      shape:'circle',
+      indicator: [{name:'Gross Value',max:100},{name:'Avg Yield',max:100},{name:'Avg Price',max:100},{name:'Production',max:100},{name:'Area',max:100}],
+      axisName:{color:'#94a3b8'}, splitLine:{lineStyle:{color:'#1e2d42'}}, splitArea:{show:false}, axisLine:{lineStyle:{color:'#1e2d42'}}
+    },
+    series: [{
+      type:'radar',
+      data: rCrops.map((c,i) => ({
+        name:c,
+        value: [norm(byCrop[c].gv,maxGV), norm(byCrop[c].ySum/byCrop[c].n,maxYield), norm(byCrop[c].pSum/byCrop[c].n,maxPrice), norm(byCrop[c].prod,maxProd), norm(byCrop[c].area,maxArea)],
+        lineStyle:{color:COLORS[i],width:2}, areaStyle:{color:COLORS[i],opacity:0.08}, itemStyle:{color:COLORS[i]}
+      }))
+    }]
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD TRENDS
+// ═══════════════════════════════════════════════════════════════════
+function buildTrends() {
+  // 1. Multi-line GV per crop
+  mkChart('ch-gy-line', {
+    tooltip: Object.assign({trigger:'axis'}, TOOLTIP_STYLE),
+    legend: {data:CROPS, textStyle:{color:'#94a3b8',fontSize:10}, type:'scroll', top:0},
+    grid: {top:'18%', left:'4%', right:'4%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+(v/1e9).toFixed(0)+'B'}), splitLine: SPLIT_LINE},
+    series: CROPS.map((c,i) => ({
+      name:c, type:'line', smooth:true,
+      data: cropYearGV[c].map(v => +(v/1e9).toFixed(2)),
+      lineStyle:{color:COLORS[i],width:2}, symbol:'circle', symbolSize:5, itemStyle:{color:COLORS[i]}
+    }))
+  });
+
+  // 2. Area bar
+  mkChart('ch-year-area', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Area: ${(p[0].value/1000).toFixed(1)}K ha`}, TOOLTIP_STYLE),
+    grid: {left:'4%', right:'4%', top:'8%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {
+      type:'value',
+      min: 780000,
+      max: 850000,
+      axisLabel: AXIS_LABEL({formatter: v => (v/1000).toFixed(0)+'K ha'}),
+      splitLine: SPLIT_LINE
+    },
+    series: [{
+      type:'bar', barMaxWidth:60,
+      data: YEARS.map((y,i) => ({value: byYear[y].area, itemStyle:{color: COLORS[i]}})),
+      label: {show:true, position:'top', formatter: p => (p.value/1000).toFixed(1)+'K', color:'#94a3b8', fontSize:10}
+    }]
+  });
+
+  // 3. Production bar
+  mkChart('ch-year-prod', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Prod: ${(p[0].value/1000).toFixed(0)}K t`}, TOOLTIP_STYLE),
+    grid: {left:'4%', right:'4%', top:'8%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => (v/1000).toFixed(0)+'K t'}), splitLine: SPLIT_LINE},
+    series: [{
+      type:'bar', barMaxWidth:60,
+      data: YEARS.map((y,i) => ({value: byYear[y].prod, itemStyle:{color: ['#22c55e','#16a34a','#15803d','#166534','#14532d'][i]}})),
+      label: {show:true, position:'top', formatter: p => (p.value/1000).toFixed(0)+'K', color:'#94a3b8', fontSize:10}
+    }]
+  });
+
+  // 4. Price line
+  mkChart('ch-year-price', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Avg Price: Rs.${Math.round(p[0].value)}/kg`}, TOOLTIP_STYLE),
+    grid: {left:'4%', right:'4%', top:'10%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+v.toFixed(0)}), splitLine: SPLIT_LINE},
+    series: [{
+      type:'line', smooth:true,
+      data: YEARS.map(y => +(byYear[y].pSum/byYear[y].n).toFixed(2)),
+      lineStyle:{color:'#f59e0b',width:3},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(245,158,11,0.3)'},{offset:1,color:'rgba(245,158,11,0.02)'}]}},
+      symbol:'circle', symbolSize:8, itemStyle:{color:'#f59e0b', borderColor:'#fff', borderWidth:2},
+      label:{show:true, formatter: p => 'Rs.'+Math.round(p.value), color:'#f59e0b', position:'top', fontSize:10}
+    }]
+  });
+
+  // 5. Yield line
+  mkChart('ch-year-yield', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Avg Yield: ${p[0].value.toFixed(0)} kg/ha`}, TOOLTIP_STYLE),
+    grid: {left:'4%', right:'4%', top:'10%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => v.toFixed(0)+' kg/ha'}), splitLine: SPLIT_LINE},
+    series: [{
+      type:'line', smooth:true,
+      data: YEARS.map(y => +(byYear[y].ySum/byYear[y].n).toFixed(2)),
+      lineStyle:{color:'#a855f7',width:3},
+      areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(168,85,247,0.3)'},{offset:1,color:'rgba(168,85,247,0.02)'}]}},
+      symbol:'circle', symbolSize:8, itemStyle:{color:'#a855f7', borderColor:'#fff', borderWidth:2},
+      label:{show:true, formatter: p => Math.round(p.value)+' kg/ha', color:'#c084fc', position:'top', fontSize:10}
+    }]
+  });
+
+  // 6. Stacked bar
+  mkChart('ch-stacked', {
+    tooltip: Object.assign({trigger:'axis', axisPointer:{type:'shadow'}}, TOOLTIP_STYLE),
+    legend: {data:CROPS, textStyle:{color:'#94a3b8',fontSize:10}, type:'scroll', top:0},
+    grid: {top:'20%', left:'4%', right:'4%', bottom:'4%', containLabel:true},
+    xAxis: {type:'category', data:YLABELS, axisLabel: AXIS_LABEL()},
+    yAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+(v/1e9).toFixed(0)+'B'}), splitLine: SPLIT_LINE},
+    series: CROPS.map((c,i) => ({
+      name:c, type:'bar', stack:'total',
+      data: cropYearGV[c].map(v => +(v/1e9).toFixed(2)),
+      itemStyle:{color:COLORS[i]}
+    }))
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUILD DISTRICTS
+// ═══════════════════════════════════════════════════════════════════
+function buildDistricts() {
+  const maxGV   = distData[0].gv;
+  const byProd  = [...distData].sort((a,b) => b.prod - a.prod);
+
+  // GV bar
+  const gvRev = [...distData].reverse();
+  mkChart('ch-dist-gv', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>Rs. ${p[0].value}B`}, TOOLTIP_STYLE),
+    grid: {left:'36%', right:'10%', top:'2%', bottom:'2%', containLabel:false},
+    xAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => 'Rs.'+v+'B'}), splitLine: SPLIT_LINE},
+    yAxis: {type:'category', data: gvRev.map(d => d.name), axisLabel: AXIS_LABEL({fontSize:10})},
+    series: [{
+      type:'bar', barMaxWidth:18,
+      data: gvRev.map((d,i) => ({value: d.gv, itemStyle:{color: COLORS[i%COLORS.length]}})),
+      label: {show:true, position:'right', formatter: p => 'Rs.'+p.value.toFixed(0)+'B', color:'#94a3b8', fontSize:9}
+    }]
+  });
+
+  // Production bar
+  const prodRev = [...byProd].reverse();
+  mkChart('ch-dist-prod', {
+    tooltip: Object.assign({trigger:'axis', formatter: p => `<b>${p[0].name}</b><br/>${p[0].value.toFixed(1)}K t`}, TOOLTIP_STYLE),
+    grid: {left:'36%', right:'10%', top:'2%', bottom:'2%', containLabel:false},
+    xAxis: {type:'value', axisLabel: AXIS_LABEL({formatter: v => v+'K t'}), splitLine: SPLIT_LINE},
+    yAxis: {type:'category', data: prodRev.map(d => d.name), axisLabel: AXIS_LABEL({fontSize:10})},
+    series: [{
+      type:'bar', barMaxWidth:18,
+      data: prodRev.map((d,i) => ({value: d.prod, itemStyle:{color: COLORS[i%COLORS.length]}})),
+      label: {show:true, position:'right', formatter: p => p.value.toFixed(1)+'K', color:'#94a3b8', fontSize:9}
+    }]
+  });
+
+  // Table
+  const rows = distData.map((d,i) => `
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td>${d.name}</td>
+      <td>${d.crop}</td>
+      <td>Rs.${d.gv.toFixed(1)}B</td>
+      <td>${d.prod.toFixed(1)}K t</td>
+      <td>${d.area.toFixed(1)}K ha</td>
+      <td><div class="bar-cell"><div class="mini-bar" style="width:${Math.round(d.gv/maxGV*100)}px;background:${COLORS[i%COLORS.length]}"></div>${(d.gv/maxGV*100).toFixed(1)}%</div></td>
+    </tr>`).join('');
+  document.getElementById('dist-table').innerHTML = `
+    <table>
+      <thead><tr><th>#</th><th>District</th><th>Crop</th><th>Gross Value</th><th>Production</th><th>Area</th><th>GV Share</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB SYSTEM  — fixed: btn passed explicitly, no event global
+// ═══════════════════════════════════════════════════════════════════
+const built = {overview:false, crops:false, trends:false, districts:false};
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if (!built[tab]) {
+    built[tab] = true;
+    if (tab === 'overview')  buildOverview();
+    if (tab === 'crops')     buildCrops();
+    if (tab === 'trends')    buildTrends();
+    if (tab === 'districts') buildDistricts();
+  }
+}
+
+function selectCrop(crop, btn) {
+  document.querySelectorAll('.crop-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const list = crop === 'all' ? CROPS : [crop];
+
+  // ── Yield bar ──────────────────────────────────────────────────
+  const ySorted = [...list].sort((a,b) => (byCrop[a].ySum/byCrop[a].n) - (byCrop[b].ySum/byCrop[b].n));
+  const yChart = echarts.getInstanceByDom(document.getElementById('ch-yield-bar'));
+  if (yChart) yChart.setOption({
+    yAxis: {data: ySorted},
+    series: [{data: ySorted.map(c => ({value: Math.round(byCrop[c].ySum/byCrop[c].n), itemStyle:{color: COLORS[CROPS.indexOf(c)%COLORS.length]}}))}]
+  });
+
+  // ── Price bar ──────────────────────────────────────────────────
+  const pSorted = [...list].sort((a,b) => (byCrop[a].pSum/byCrop[a].n) - (byCrop[b].pSum/byCrop[b].n));
+  const pChart = echarts.getInstanceByDom(document.getElementById('ch-price-bar'));
+  if (pChart) pChart.setOption({
+    yAxis: {data: pSorted},
+    series: [{data: pSorted.map(c => ({value: Math.round(byCrop[c].pSum/byCrop[c].n), itemStyle:{color: COLORS[CROPS.indexOf(c)%COLORS.length]}}))}]
+  });
+
+  // ── Rev vs Area dual-axis ──────────────────────────────────────
+  const raChart = echarts.getInstanceByDom(document.getElementById('ch-rev-area'));
+  if (raChart) raChart.setOption({
+    xAxis: {data: list},
+    series: [
+      {data: list.map((c,i) => ({value: byCrop[c].gv, itemStyle:{color: COLORS[CROPS.indexOf(c)%COLORS.length]}}))},
+      {data: list.map(c => byCrop[c].area)}
+    ]
+  });
+
+  // ── Production bar ─────────────────────────────────────────────
+  const prSorted = [...list].sort((a,b) => byCrop[a].prod - byCrop[b].prod);
+  const prChart = echarts.getInstanceByDom(document.getElementById('ch-prod-bar'));
+  if (prChart) prChart.setOption({
+    yAxis: {data: prSorted},
+    series: [{data: prSorted.map(c => ({value: byCrop[c].prod, itemStyle:{color: COLORS[CROPS.indexOf(c)%CROPS.length]}}))}]
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT + RESIZE
+// ═══════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  built.overview = true;
+  buildOverview();
+});
+
+window.addEventListener('resize', () => {
+  document.querySelectorAll('[id^="ch-"]').forEach(el => {
+    const c = echarts.getInstanceByDom(el);
+    if (c) c.resize();
+  });
+});
+</script>
+</body>
+</html>
